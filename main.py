@@ -2,11 +2,12 @@
 """Publisher for "The World in One Day" - Sunday 29 November 2026 (Minimal Light).
 
 The artwork ships inside the repository as entry.png, already rendered at
-1024 by 1024 pixels: a light numbered list of nine stories under a giant date. This program uses only the Python
-standard library: it validates the bundled image (PNG magic, at most 1 MiB,
-exactly 1024x1024, and the nine dated stories listed in news_data.py) and
-copies it into the output directory the grader provides, so both grader
-runs write identical bytes.
+1024 by 1024 pixels: a light numbered list of nine stories under a giant
+date.
+This program uses only the Python standard library: it validates the
+bundled image (PNG magic, at most 1 MiB, exactly 1024x1024, and the nine
+dated stories listed in news_data.py) and copies it into the output
+directory the grader provides, so both grader runs write identical bytes.
 
 Stories in this picture, in display order:
   1. QATAR GP -- Russell takes Qatar GP pole (Antonelli beaten in qualifying; race tonight)
@@ -30,6 +31,7 @@ import news_data
 MAX_BYTES = 1048576
 PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
 JPEG_MAGIC = b"\xff\xd8\xff"
+EXPECTED_SIZE = (1024, 1024)
 
 
 def png_size(data):
@@ -57,16 +59,21 @@ def main():
               file=sys.stderr)
         return 1
     size = png_size(data)
-    if size is not None and size != (1024, 1024):
+    if size is not None and size != EXPECTED_SIZE:
         print(f"error: artwork is {size[0]}x{size[1]}, expected 1024x1024",
               file=sys.stderr)
         return 1
     stories = news_data.validate()
+    if len(stories) != 9:
+        print("error: expected 9 stories", file=sys.stderr)
+        return 1
+    # Wallet 8 renders the light minimal list; the picture itself is the
+    # rendered artefact, this program only checks it and copies it.
     out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output")
     out_dir.mkdir(parents=True, exist_ok=True)
     target = out_dir / "entry.png"
     shutil.copyfile(src, target)
-    print(f"The World in One Day -- Sunday 29 November 2026 (Minimal Light)")
+    print("The World in One Day -- Sunday 29 November 2026 (Minimal Light)")
     print(f"published {len(data)} bytes, {len(stories)} stories -> {target}")
     return 0
 
